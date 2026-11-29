@@ -1,0 +1,24 @@
+Software Engineer, Data Platform
+Loop3 busca una persona en Argentina para construir la infraestructura de datos que usan firmas de venture capital. El puesto combina ingeniería backend, pipelines de ingestión, modelos de datos y herramientas internas. Es remoto; quienes vivan cerca de Buenos Aires o Córdoba van a la oficina dos días por mes.
+
+Qué vas a hacer
+* Construir y mantener pipelines de ingestión y la capa de warehouse de punta a punta.
+* Integrar fuentes como PitchBook, Harmonic y Affinity, resolver entidades duplicadas y asegurar la calidad de los datos.
+* Desarrollar modelos con dbt, APIs internas y herramientas que permitan al equipo trabajar con datos confiables.
+* Investigar problemas de datos en producción y conversar directamente con analistas, equipos de operaciones y partners de los fondos.
+* Revisar código y mejorar contratos, pruebas y el entorno de desarrollo del equipo.
+
+Experiencia y herramientas
+* 4 a 6 años o más en ingeniería backend o de datos, con responsabilidad sobre sistemas de producción.
+* Python, SQL y Postgres; experiencia con dbt y orquestación mediante Airflow o Dagster.
+* Arquitectura e infraestructura en AWS, Azure o GCP, Docker, bases de grafos y búsqueda semántica.
+* Capacidad para explicar decisiones técnicas a clientes y mantener conversaciones de trabajo en inglés.
+* Suman experiencia con DuckDB, Kafka y herramientas de IA.
+
+Condiciones
+* Trabajo remoto desde Argentina, jornada completa y remuneración mensual en USD como contractor; el rango se conversa en la primera llamada.
+* Bono por desempeño, horarios flexibles con algunas horas de coincidencia con clientes de EE. UU., MacBook Pro y presupuestos para herramientas y aprendizaje.
+* 14 días de vacaciones pagas, feriados locales y libre la semana entre Navidad y Año Nuevo.
+* Proceso de selección de tres conversaciones, con decisión prevista dentro de aproximadamente dos semanas.
+
+La postulación se realiza en la página oficial de Loop3.

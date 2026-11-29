@@ -1,0 +1,121 @@
+Find your next role
+
+Strengthen your profile
+
+This role focuses on building systems that automate business processes, reducing manual steps. You will work directly with U.S.-based companies to create and maintain workflows that enhance efficiency and productivity.
+
+- 2+ years building business automations with a portfolio of live workflows.
+- Strong experience with Zapier, Make or n8n, including multi-step flows.
+- Hands-on work with LLM APIs and prompt design for reliable outputs.
+- Experience with CRMs such as HubSpot, plus Airtable, Notion or Google Sheets.
+- Preferred: Comfortable with REST APIs, webhooks and JSON; light scripting in JavaScript or Python
+
+<!--THE END-->
+
+- Map how work gets done and design automations and AI agents.
+- Build and maintain end-to-end workflows in Zapier, Make or n8n.
+- Create integrations through APIs and webhooks, including JSON data mapping.
+- Develop dashboards and alerts to monitor automation performance.
+
+<!--THE END-->
+
+- Full time
+- Mid-level (2-5 years)
+- AI Automation Engineer
+- $22K – $30K / year
+- English
+
+Key skills for this role
+
+- Google Sheets
+
+Vertu Agent
+
+- 2–10
+
+At Vertu Agent, we specialize in recruiting skilled remote professionals. Our agents provide expert support in customer service, operations coordination, bookkeeping, financial analysis, compliance, and administrative tasks, helping firms streamline operations and focus on growth. We offer flexible staffing solutions, ensuring your business has the right talent when you need it. With a focus on data security and tailored onboarding, we provide seamless integration into your team for immediate impact.
+
+We're looking for a hands-on AI Automation Specialist who builds the systems that let a business run with fewer manual steps. You'll map how work gets done, then design, build and maintain automations and AI agents that take repetitive work off the team. This is a builder role, not an assistant role: you'll own workflows end to end, from idea to live and monitored.
+
+- End-to-end workflows in Zapier, Make or n8n connecting CRMs, email, calendars, forms and databases.
+- AI agents and custom GPTs or assistants for tasks like lead research, inbox triage, reporting and document drafting.
+- Integrations through APIs and webhooks, including JSON data mapping, error handling and retries.
+- Prompt libraries and SOPs so the team can use and maintain what you build.
+- Dashboards and alerts that show automations are running and flag them when they break.
+
+**Requirements**
+
+- 2+ years building business automations, with a portfolio of live workflows you can walk us through.
+- Strong Zapier, Make or n8n experience, including multi-step flows, routers, filters and error paths.
+- Comfortable with REST APIs, webhooks and JSON; light scripting in JavaScript or Python is a plus.
+- Hands-on work with LLM APIs (OpenAI, Anthropic, Gemini) and prompt design for reliable outputs.
+- Experience with CRMs such as HubSpot, plus Airtable, Notion or Google Sheets as data layers.
+- Experience working with U.S.-based companies, and English at C1/C2.
+- You think in systems, document what you build, and test it before calling it done.
+
+**Benefits**
+
+- Compensation: $1,800–$2,500 USD/month, depending on experience.
+- 100% remote, full-time contractor.
+- Work directly with U.S.-based businesses and leadership teams.
+- 10 PTO days, 3 sick days and 6 U.S. federal holidays a year.
+
+AI Automation Engineer (Voice AI & Middleware Integration) - Pod 4
+
+WeAssist.io · 11 days ago
+
+Remote from South America, Asia, Latin America, APAC, Philippines, Colombia, Argentina · Full time
+
+Chief Python AI Solution Engineer
+
+EPAM Systems · 28 days ago
+
+Remote from South America, North America, Latin America, Brazil, Colombia, Mexico · Full time
+
+Senior Python AI Solution Engineer
+
+Remote from South America, North America, Europe, European Union, Latin America, EMEA, Latvia, Republic of Lithuania, Brazil, Colombia, Argentina, Chile, Mexico · Full time
+
+Lead AI Factory Engineer
+
+EPAM Systems · 29 days ago
+
+Remote from South America, North America, Latin America, Brazil, Colombia, Argentina, Chile, Mexico · Full time
+
+AI Automation Engineer
+
+Ripio · 30+ days ago
+
+Remote from Anywhere · Full time
+
+Dental Front Office Assistant
+
+3 days ago
+
+- From: South America, Latin America, Peru (Full Remote)
+- Full time
+- $14K – $18K
+
+Dental ExperienceFront OfficeAdmin ToolsOffice Management
+
+Senior Accounting & Finance Specialist
+
+4 days ago
+
+- From: South America, Central America, Latin America, Guatemala (Full Remote)
+- Full time
+- Senior (5-10 years)
+- $17K – $24K
+
+AccountingBookkeepingCorporate Financial ReportingMonth-End ClosingAccounting Software
+
+Senior Executive Assistant (Ops & AI Workflows)
+
+25 days ago
+
+- From: South America, Latin America, Colombia (Full Remote)
+- Full time
+- Senior (5-10 years)
+- $22K – $31K
+
+Calendar ManagementGoogle WorkspaceComputational ToolsProject ManagementEmail Management

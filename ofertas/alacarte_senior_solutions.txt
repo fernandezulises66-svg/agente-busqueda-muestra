@@ -1,0 +1,83 @@
+# **Senior AI Solutions Engineer - Remote (LATAM)**
+
+## at A La C.A.R.T.E. Solutions
+
+**Remote**BrazilFull-time
+
+### **Description**
+
+**About ALC**  
+A la Carte Solutions (ALC) is an Inc. 5000 firm. We provide outsourced finance, accounting and HR services to about 80 businesses across the US. Our brand promise is **Wow Professionally, Care Personally**, and it shapes how we treat clients and each other.
+
+**The Role**  
+ALC built its own operating platform, **ALC PACE**. It has already replaced several third-party tools and is on its way to being the one system our team uses to run the firm. We’re looking for a senior, hands-on builder to own it.
+
+You’ll architect, write, review and ship code every day. You’ll use Claude Code and similar AI tools heavily, and you’ll own the quality of what they produce. You’ll also lead the build of ALC’s first products for clients: a client portal, plus AI agents and automations for client workflows.
+
+This isn’t a ticket-taking job. It’s for someone at manager-to-director level who still wants to build. You’ll sit with the people who use the platform, learn how the business works, and build what actually moves it forward. As the platform grows, you’ll set the standards, documentation and release process that let it scale, and eventually let a team build on it.
+
+This is a fully remote role for candidates based in Latin America. You’ll work in your local time zone. You’ll also need the flexibility to join meetings and support colleagues in the US and other time zones when the work calls for it. All work is in English.
+
+**Our Stack**  
+ALC PACE · GitHub · Railway · Neon (Postgres) · Claude Code · HubSpot (migrating into PACE) · third-party APIs
+
+**What You’ll Do: Wow Professionally**
+
+- **Own the architecture:** Turn PACE into one connected system. Reporting, time review, billing, CRM, client operations and HR workflows should all share a single Postgres data model.
+- **Build and ship every day:** Own features end to end, from the first conversation with a stakeholder through build, deployment and support. Ship through a clean, repeatable release process.
+- **Replace outside tools with PACE:** Lead the move of our HubSpot CRM into PACE, redesigning the process rather than copying the old tool. Recommend which tools to replace next.
+- **Turn spreadsheets into apps:** Convert Excel models (capacity planning, direct margin, client profitability) into live features.
+- **Build client-facing products:** Help build the client portal. Design multi-tenant permissions that keep each client’s data secure and separate.
+- **Build AI agents and automations:** Design, build and evaluate agents and automations for internal and client workflows, including tool use, retrieval, prompt design and evaluation.
+- **Own the quality of AI-written code:** Review AI output like a draft from a talented junior engineer. Catch logic errors, security gaps and data-integrity problems before users see them.
+- **Document everything:** Write architecture, data model and runbook docs so the platform doesn’t depend on any one person’s knowledge.
+
+**How You’ll Show Up: Care Personally**
+
+- **Partner with stakeholders:** Sit with leadership and department heads, ask good questions, and turn how they work into clear requirements. Push back respectfully when a request wouldn’t serve the bigger system.
+- **Build with the business in mind:** Know whether a feature saves time, improves margin or makes a client’s life easier, and prioritize accordingly.
+- **Speak plainly:** Explain technical tradeoffs and write updates that non-engineers can follow.
+- **Drive adoption, not just delivery:** Support the team through changes like the HubSpot migration so new tools actually get used.
+
+**What Success Looks Like**
+
+- **30 days:** You’re set up locally, you know the architecture and data model, and you’ve shipped your first fixes to production.
+- **90 days:** You’ve owned a meaningful feature end to end and written a prioritized plan for risk and technical debt.
+- **180 days:** You’re the go-to owner for major parts of the platform. You’ve led a spreadsheet-to-app or HubSpot migration workstream, contributed to the client portal, and set standards others can build on.
+
+### **Requirements**
+
+**You Bring**
+
+- **A track record of real, shipped work.** A degree isn’t required.
+- **7+ years building and shipping web applications,** including owning production systems end to end.
+- **Experience as a technical lead or architect:** setting standards, reviewing code and owning a platform or product area.
+- **Fluency in a modern web stack:** JavaScript/TypeScript, React or similar, and Node or Python.
+- **Strong SQL and data modeling,** with Postgres preferred.
+- **Hands-on integration work** with REST APIs, webhooks and authentication flows.
+- **Daily use of AI coding tools** (Claude Code, Cursor, Copilot or similar), with examples of catching their mistakes.
+- **Solid Git workflow and production deployment experience** on a cloud platform.
+- **Professional English,** strong enough to lead stakeholder meetings and write documentation for non-technical colleagues.
+- **Flexibility to work across time zones,** including regular overlap with US-based colleagues.
+
+**Nice to Have**
+
+- Experience building AI agents or LLM-powered workflows
+- Experience replacing SaaS products with custom software, or building internal tools or ERPs
+- Experience migrating HubSpot or other CRM data
+- Exposure to finance, accounting, HR or professional services operations
+- Experience building multi-tenant client portals
+- Experience with Railway, Neon or similar platforms
+
+**How You Think**  
+You’re a systems thinker: before you build, you ask where the data comes from, where it goes and what else it touches. You can take a loosely defined problem, scope it and ship something useful. You move fast with AI tools without trusting them blindly.
+
+### **Benefits**
+
+- **Pay:** $5,000 – $6,500 USD per month ($60,000 – $78,000 USD per year), depending on experience
+- **Full-time employment** through our employer-of-record partner, including statutory benefits required in your country
+- **Flexible PTO** with no set maximum. If you take fewer than 10 days a year, we’ll nudge you to take more.
+- **All ALC company holidays** off
+- **Fully remote**, working in your local time zone
+- A chance to build a platform from the ground up at a growing Inc. 5000 firm
+- Direct work with ALC’s leadership team and a real say in the product

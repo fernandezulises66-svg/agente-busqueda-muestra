@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Agent Replay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical explainer for recruiters and engineers
+   IDEA a metro line: one real run travels through five stations
+   PICTURE the line itself, stations lighting up and counting as the replay plays
+   COLOUR white / ink, line colours blue amber red green; night #0e1116
+   TYPE Figtree 800 + Figtree
+   LAYOUT title and run facts across the top, line full width, then log | detail; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#eef1f4);--mute:light-dark(#56606c,#9ea8b4);--rule:light-dark(#e2e5e9,#252b33);--panel:light-dark(#f5f6f8,#151a21);--blue:#0a5cff;--amber:#ffb400;--red:#e6261f;--green:#00a05a;--grey:light-dark(#8a939e,#6b7480)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 16px}
+.lede{font-size:18px;max-width:62ch;margin:0;color:var(--mute)}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:16px 20px}
+.facts b{display:block;font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.facts span{font-size:14px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--bg)}
+#play::before{content:"";width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#play.playing::before{width:4px;height:13px;border:0;border-left:4px solid currentColor;border-right:4px solid currentColor;box-sizing:content-box;padding-left:3px}
+.dot svg{width:24px;height:24px}
+.btn:focus-visible,input:focus-visible,.item:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn:hover{transform:translateY(-1px)}
+/* metro line */
+.metro{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:36px}
+.metro::before{content:"";position:absolute;left:10%;right:10%;top:27px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--blue) 0 20%,var(--amber) 20% 45%,var(--red) 45% 70%,var(--green) 70% 100%)}
+.st{position:relative;text-align:center;padding:0 6px}
+.dot{width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--bg);border:8px solid var(--c);display:grid;place-items:center;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;transition:transform .25s}
+.st.on .dot{transform:scale(1.12);box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 22%,transparent)}
+.st.done .dot{background:var(--c);color:#fff}
+.st h3{margin:12px 0 2px;font-size:16px;font-weight:800}
+.st p{margin:0;font-size:14px;color:var(--mute)}
+.who{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:10px;background:var(--panel)}
+/* controls */
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:28px;padding:12px 14px;border:1px solid var(--rule);border-radius:16px;background:var(--panel)}
+.ctrl input[type=range]{flex:1 1 220px;accent-color:var(--ink);height:44px}
+.ctrl select{min-height:44px;font:16px Figtree,system-ui,sans-serif;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 10px}
+.pos{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* log + detail */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.log{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto;border:1px solid var(--rule);border-radius:16px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:15px}
+.item:hover,.item.sel{background:var(--panel)}
+.item i{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--c);font-style:normal}
+.item small{display:block;color:var(--mute);font-size:13px}
+.detail{position:sticky;top:16px;border:1px solid var(--rule);border-radius:16px;padding:20px;min-height:320px}
+.detail h3{margin:0 0 4px;font-size:22px;line-height:1.2;font-weight:800}
+.kicker{font-size:14px;font-weight:600;color:var(--c,var(--mute));margin:0 0 6px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:14px 0;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.pr{display:inline-grid;place-items:center;min-width:2.2em;height:2.2em;padding:0 .5em;border-radius:1.1em;font-weight:800;color:#fff;background:var(--grey);white-space:nowrap}
+.pr.A{background:var(--green)}.pr.B{background:var(--blue)}.pr.C{background:var(--amber);color:#1a1300}
+.req{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}
+.req li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px}
+.chip{background:var(--panel);font-size:13px;font-weight:600;border-radius:8px;padding:1px 8px;text-align:center;white-space:nowrap;align-self:start}
+.ok{background:color-mix(in srgb,var(--green) 18%,transparent)}.pa{background:color-mix(in srgb,var(--amber) 30%,transparent)}.no{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.calc{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--panel);font-size:14px}
+.calc b{color:var(--red)}
+.empty{color:var(--mute)}
+/* results */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--rule);padding:10px 8px;vertical-align:top}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px 28px}
+.how div{border-top:4px solid var(--c);padding-top:12px}
+.how h3{margin:0 0 6px;font-size:18px;font-weight:800}
+.how p{margin:0;color:var(--mute);font-size:15px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--rule)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}.detail{position:static}}
+@media(max-width:600px){
+.metro{grid-template-columns:minmax(0,1fr);gap:14px}
+.metro::before{left:31px;right:auto;top:20px;bottom:20px;width:10px;height:auto;background:linear-gradient(180deg,var(--blue) 0 20%,var(--amber) 20% 45%,var(--red) 45% 70%,var(--green) 70% 100%)}
+.st{display:grid;grid-template-columns:72px minmax(0,1fr);text-align:left;align-items:center;gap:10px;padding:0}
+.dot{width:56px;height:56px;margin:0 0 0 4px}.st h3{margin:0}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>An AI agent that job-hunts, explained by replaying one real run</h1>
+      <p class="lede">It searches the web, reads each posting, lets an LLM extract the facts and lets code decide the priority. Then sub-agents research the companies in parallel and new matches go to a Google Sheet.</p>
+      <div class="links">
+        <button class="btn primary" id="play" type="button">Replay the run</button>
+        <a class="btn" id="gh" href="https://github.com/fernandezulises66-svg/agente-busqueda-muestra" target="_blank" rel="noopener">Code on GitHub</a>
+      </div>
+    </div>
+    <div class="facts" id="facts"></div>
+  </div>
+
+  <div class="metro" id="metro"></div>
+
+  <div class="ctrl">
+    <button class="btn" id="step" type="button">Step ›</button>
+    <button class="btn" id="reset" type="button">Restart</button>
+    <label for="speed" class="pos">Speed</label>
+    <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+    <input type="range" id="scrub" min="0" value="0" aria-label="Replay position">
+    <span class="pos" id="pos"></span>
+  </div>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:0"><div class="wrap split">
+  <div>
+    <h2>Every step the agent took</h2>
+    <ol class="log" id="log"></ol>
+  </div>
+  <div class="detail" id="detail"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="res-title">What this run found</h2>
+  <div class="scroll"><table class="stack" id="res"></table></div>
+  <p class="note">Recorded run with a fictional sample candidate profile (not a real person). Agent outputs are shown as generated (in Spanish).</p>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2>Why it's built this way</h2>
+  <div class="how">
+    <div style="--c:var(--amber)"><h3>The LLM extracts</h3><p>Each posting becomes a validated object: role category, seniority, location, contract type, salary in USD a month, and every requirement marked meets, partial or missing, with evidence from the CV.</p></div>
+    <div style="--c:var(--red)"><h3>Code decides</h3><p>Priority rules live in Python, not in the prompt. Early versions failed at counting and applying downgrades; moving the arithmetic to code made results stable and unit-testable.</p></div>
+    <div style="--c:var(--blue)"><h3>Limits are code too</h3><p>Turn limits, per-tool budgets and a read-only toolset. There is no tool to apply or send a CV, so the agent cannot do it whatever a prompt says.</p></div>
+    <div style="--c:var(--green)"><h3>Measured, not eyeballed</h3><p>Six real postings that once broke the agent run three times each after every change (18/18), plus 31 rule tests and 9 sheet tests that need no API.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p class="note" style="margin:0">Python · OpenAI Agents SDK · structured outputs · Pydantic · Tavily · Google Sheets · GitHub Actions (runs Monday and Thursday).</p>
+</div></footer>
+
+<script type="application/json" id="traza">{"meta": {"fecha": "2026-11-29T15:52", "perfil": "datos", "modelo": "gpt-5-mini", "pedido": "Buscá ofertas actuales que encajen con mi perfil."}, "eventos": [{"t": 15.3, "tipo": "busqueda", "consulta": "IA job remoto Argentina", "resultados": [{"titulo": "AI Training Jobs From Argentina - AI Workboard", "url": "https://aiworkboard.app/remote-ai-jobs/argentina"}, {"titulo": "Jobs in Argentina - Fully Remote - AI Workboard", "url": "https://aiworkboard.app/location/argentina-fully-remote"}, {"titulo": "Ai Post Trabajos En Argentina", "url": "https://ar.recruit.net/search-ai-post-jobs"}, {"titulo": "Ai Post Trabajos En Buenos Aires (Hiring near me)", "url": "https://ar.recruit.net/search-ai-post-jobs-buenos-aires"}, {"titulo": "Part-time Ai Specialist Trabajos En Argentina", "url": "https://ar.recruit.net/search-part-time-ai-specialist-jobs"}]}, {"t": 15.3, "tipo": "busqueda", "consulta": "AI ops job remote LatAm", "resultados": [{"titulo": "Remote AI Implementation Specialist at HireLATAM — Latin America | LinkedIn Jobs", "url": "https://www.linkedin.com/jobs/view/remote-ai-implementation-specialist-at-hirelatam-4494937636"}, {"titulo": "Remote Customer Experience, Retention & AI Operations Manager ...", "url": "https://jobgether.com/offer/6ae812495f4c309bcf5b8ee8-remote-customer-experience-retention-ai-operations-manager-dtc-ecommerce"}, {"titulo": "Senior AI Solutions Engineer - Remote (LATAM) | A La C.A.R.T.E. Solutions | Jobs by Workable", "url": "https://jobs.workable.com/view/kqtRsr8z93TjRzDg5gxEp7/senior-ai-solutions-engineer---remote-(latam)-in-brazil-at-a-la-c.a.r.t.e.-solutions"}, {"titulo": "Operations Specialist - Remote (MX, BR or AR)", "url": "https://euremotejobs.com/job/operations-specialist-remote-mx-br-or-ar"}, {"titulo": "Remote AI Engineer Jobs in Colombia | DailyRemote", "url": "https://dailyremote.com/remote-ai-engineer-jobs-in-colombia"}]}, {"t": 15.4, "tipo": "busqueda", "consulta": "automatización job remoto Argentina", "resultados": [{"titulo": "Senior Ai & Automation Data Solutions Engineer - JobLeads", "url": "https://www.jobleads.com/ar/job/senior-ai-automation-data-solutions-engineer--municipio-de-juan-jose-castelli--e499d4f6faeb6e58a165189e2be812d8b"}, {"titulo": "especialista de automatización | bpm • rpa • ia - DailyRemote", "url": "https://dailyremote.com/remote-job/especialista-de-automatizacion-bpm-rpa-ia-5973990"}, {"titulo": "Desarrollador/a de Automatización e Integraciones (n8n y código) — Por proyecto con posibilidad full time en Agentics IA — Argentina | Empleos de LinkedIn", "url": "https://ar.linkedin.com/jobs/view/desarrollador-a-de-automatizaci%C3%B3n-e-integraciones-n8n-y-c%C3%B3digo-%E2%80%94-por-proyecto-con-posibilidad-full-time-at-agentics-ia-4494499990"}, {"titulo": "Remote QA Automation Engineer — AI-powered & CI/CD - BeBee", "url": "https://bebee.com/ar/jobs/remote-qa-automation-engineer-ai-powered-ci-1801-haleon-argentina-sa-quilmes--techmap_ar_55670664365"}, {"titulo": "Ingeniero/a Comercial y de Automatización de Ventas | Torre", "url": "https://torre.ai/post/OdvMkDVw"}]}, {"t": 15.4, "tipo": "busqueda", "consulta": "Full-stack junior job remoto Argentina", "resultados": [{"titulo": "Junior Software Engineer with Accounting Experience (Argentina)", "url": "https://vagasremotas.com.br/vagas-home-office-remoto/junior-software-engineer-with-accounting-experience-argentina"}, {"titulo": "Junior Software Engineer with Accounting Experience (Argentina) - EmpleosTech", "url": "https://empleostech.com/job/junior-software-engineer-with-accounting-experience-argentina"}, {"titulo": "Talent Sourcer at Caylent - Argentina Remote", "url": "https://www.remoterocketship.com/company/caylent/jobs/talent-sourcer-argentina-remote"}, {"titulo": "Desenvolvedor Fullstack Junior at Addvisor Group - Jobgether", "url": "https://jobgether.com/offer/6b052f561870ab7f4cbe6d24-desenvolvedor-fullstack-junior"}, {"titulo": ".NET Junior Engineer - Remote Work at INDI Staffing Services — Latin America | LinkedIn Jobs", "url": "https://www.linkedin.com/jobs/view/net-junior-engineer-remote-work-at-indi-staffing-services-4494631262"}]}, {"t": 15.4, "tipo": "busqueda", "consulta": "AI engineer junior job remote", "resultados": [{"titulo": "Junior AI Engineer at IQ Vector AI • London • Remote (Work from Home) | Wellfound", "url": "https://wellfound.com/jobs/5044732-junior-ai-engineer"}, {"titulo": "Junior AI Engineer at Keyrus - Portugal Remote", "url": "https://www.remoterocketship.com/company/keyrus-tn/jobs/junior-ai-engineer-portugal-remote"}, {"titulo": "Junior Machine Learning Engineer – Remote | OpenTrain AI", "url": "https://www.opentrain.ai/jobs/machine-learning-engineer-ai-training-tasks--cmwdzr73w007h08jsqw70vq4q"}, {"titulo": "Junior AI & Machine Learning Engineer Job/Software Developer-Remote at SynergisticIT - Chicago, IL", "url": "https://www.sonara.ai/job-details/junior-ai-at-synergisticit-35bebbb1-6737-900f-8cab-d374ba08923b"}, {"titulo": "Junior Machine Learning Engineer, Part-Time AI Coding Task Review - Remote (United States) at OpenTrain AI — United States | LinkedIn Jobs", "url": "https://www.linkedin.com/jobs/view/junior-machine-learning-engineer-part-time-ai-coding-task-review-remote-united-states-at-opentrain-ai-4495090812"}]}, {"t": 15.4, "tipo": "busqueda", "consulta": "AI automation job remote", "resultados": [{"titulo": "Junior AI – Automation Specialist at Job Portal - India Remote", "url": "https://www.remoterocketship.com/company/job-portal-uk/jobs/junior-ai-automation-specialist-india-remote"}, {"titulo": "AI Automation Engineer at Brook & Whittle - Remote Jobs", "url": "https://www.remotejobs.com/jobs/ai-automation-engineer-3a02b668"}, {"titulo": "AI Automation Platform Reliability Engineer (17806) Remote / Telecommute Jobs - ClearanceJobs", "url": "https://www.clearancejobs.com/jobs/9350656/ai-automation-platform-reliability-engineer-17806?source=job_search"}, {"titulo": "AI Automation Specialist | Remote at Crossing Hurdles — United States | LinkedIn Jobs", "url": "https://www.linkedin.com/jobs/view/ai-automation-specialist-remote-at-crossing-hurdles-4494799307"}, {"titulo": "Remote AI & Automation Engineer Jobs - Virtual Vocations", "url": "https://www.virtualvocations.com/q-remote-ai-%26-automation-engineer-jobs.html"}]}, {"t": 52.9, "tipo": "evaluacion", "url": "https://dailyremote.com/remote-job/especialista-de-automatizacion-bpm-rpa-ia-5973990", "caracteres": 4054, "ev": {"puesto": "Especialista de Automatización | BPM • RPA • IA", "empresa": "Hidden Company", "publicacion_activa": true, "trabajo_principal": "Identificar oportunidades de automatización en procesos de negocio, evaluar viabilidad técnica y de negocio, definir backlog y roadmap de automatización y colaborar con equipos funcionales y técnicos para implementar soluciones.", "categoria": "Automatización con IA / RPA", "seniority": "no especifica", "anios_minimos_pedidos": null, "exige_liderazgo": false, "tipo_contratacion": "no especifica", "ubicacion_cita": "no especifica", "ubicacion_valida": "no especifica", "fecha_publicacion": "no especifica", "sueldo_texto": "no especifica", "sueldo_usd_mensual_max": null, "requisitos": [], "anios_relevantes": 0.9, "detalle_anios": "Desarrollador/a de IA (01/2026 - Actualidad): ~0.9 años relevantes (construcción de asistente LLM, integraciones y tool calling). Auxiliar de Administración (03/2021 - 12/2024) incluyó automatización de consolidación de reportes con Python pero el trabajo principal era administrativo, por lo que no se contabiliza como rol principal de automatización en producción. Proyectos personales con n8n/Make son portfolio (no producción) y no se cuentan como experiencia laboral en producción.", "motivo": "Encaja: el candidato tiene experiencia práctica en automatización con IA (asistente LLM con tool calling e integraciones) y conocimiento de herramientas de automatización (n8n, Make) relevantes para un especialista en BPM/RPA con IA, aunque la oferta no publica requisitos concretos, modalidad ni seniority."}, "dec": {"prioridad": "B", "base": "B", "ajuste": "sin cambio", "deal_breakers": [], "explicacion": ["obligatorios: 0 | No cumple: 0 | Parcial: 0", "solo 0 requisitos detectados: información insuficiente, tope B"]}}, {"t": 64.2, "tipo": "evaluacion", "url": "https://ar.linkedin.com/jobs/view/desarrollador-a-de-automatizaci%C3%B3n-e-integraciones-n8n-y-c%C3%B3digo-%E2%80%94-por-proyecto-con-posibilidad-full-time-at-agentics-ia-4494499990", "caracteres": 1433, "ev": {"puesto": "Desarrollador/a de Automatización e Integraciones (n8n y código)", "empresa": "Agentics IA", "publicacion_activa": true, "trabajo_principal": "Construir automatizaciones e integraciones (flujos con n8n/Make y desarrollo de código/API) para procesos internos o clientes.", "categoria": "Automatización con IA / RPA", "seniority": "junior", "anios_minimos_pedidos": null, "exige_liderazgo": false, "tipo_contratacion": "por proyecto/freelance", "ubicacion_cita": "Recibe notificaciones sobre nuevos empleos de Desarrollador de Automatización en Argentina.", "ubicacion_valida": "sí", "fecha_publicacion": "no especifica", "sueldo_texto": "no especifica", "sueldo_usd_mensual_max": null, "requisitos": [{"descripcion": "Experiencia con n8n", "origen": "etiquetas", "tipo": "obligatorio", "clase": "herramienta", "estado": "Cumple", "evidencia": "Automatizaciones con n8n y Make: formulario -> Google Sheets -> email de confirmación, y enriquecimiento de leads con un LLM (flujos de práctica, sin clientes reales)."}, {"descripcion": "Automatización e integraciones (formularios, Google Sheets, APIs)", "origen": "etiquetas", "tipo": "obligatorio", "clase": "experiencia en puesto o dominio", "estado": "Cumple", "evidencia": "Proyectos personales: formulario -> Google Sheets -> email de confirmación; Desarrolla un asistente interno con LLM ... tool calling contra la API interna; integración con OpenAI API y Anthropic API."}, {"descripcion": "Desarrollo con código (APIs en Python, FastAPI/Django, bases de datos)", "origen": "etiquetas", "tipo": "obligatorio", "clase": "herramienta", "estado": "Cumple", "evidencia": "Backend en Python (FastAPI) y PostgreSQL; integración con OpenAI API y Anthropic API. Portal interno: API REST en Python (Django REST Framework) con PostgreSQL."}, {"descripcion": "Automatizaciones con Python (scripts, pandas, Excel/Google Sheets)", "origen": "etiquetas", "tipo": "obligatorio", "clase": "herramienta", "estado": "Cumple", "evidencia": "Automatización de la consolidación de reportes con Python (pandas) y macros de Excel; Categorizador de gastos con LLM que lee extractos bancarios en CSV y vuelca un resumen a Google Sheets."}], "anios_relevantes": 1.9, "detalle_anios": "Desarrollador/a Full-stack (01/2025 - 12/2025) = 1.0 años; Desarrollador/a de IA (01/2026 - Actualidad) ≈ 0.9 años. No se cuenta la experiencia administrativa (03/2021 - 12/2024) porque su trabajo principal fue administrativo aunque incluyó automatizaciones puntuales.", "motivo": "Buena afinidad: la oferta busca automatización e integraciones con n8n y código, y el candidato tiene experiencia práctica con n8n/Make, automatizaciones en Python y desarrollo de APIs/Integraciones; además es nivel junior como pide la publicación y la contratación es por proyecto, compatible con el perfil."}, "dec": {"prioridad": "C", "base": "B", "ajuste": "baja un nivel (por proyecto/freelance)", "deal_breakers": [], "explicacion": ["obligatorios: 0 | No cumple: 0 | Parcial: 0", "solo 0 requisitos detectados: información insuficiente, tope B"]}}, {"t": 65.7, "tipo": "evaluacion", "url": "https://wellfound.com/jobs/5044732-junior-ai-engineer", "caracteres": 2441, "ev": {"puesto": "Junior AI Engineer", "empresa": "IQ Vector AI", "publicacion_activa": true, "trabajo_principal": "Construir y administrar pipelines y prototipos de IA, orquestar workflows multi-agente, testear/validar código generado por IA y operar con LLMs y bases de datos.", "categoria": "IA y agentes", "seniority": "junior", "anios_minimos_pedidos": 1, "exige_liderazgo": false, "tipo_contratacion": "part-time", "ubicacion_cita": "Remote only (Everywhere)", "ubicacion_valida": "sí", "fecha_publicacion": "no especifica", "sueldo_texto": "£18k – £18k • No equity", "sueldo_usd_mensual_max": null, "requisitos": [{"descripcion": "1 year of exp", "origen": "requisitos", "tipo": "obligatorio", "clase": "años", "estado": "Parcial", "evidencia": "Desarrollador/a de IA 01/2026 - Actualidad (~11 meses)."}, {"descripcion": "Strong academic or practical foundation in Machine Learning, Data Science, Computer Science, or Mathematics (advanced students and recent graduates welcome).", "origen": "requisitos", "tipo": "obligatorio", "clase": "título", "estado": "Cumple", "evidencia": "Licenciatura en Sistemas de Información (2021 - Actualidad, en curso) y experiencia práctica construyendo asistentes con LLM en la startup (Desarrollador/a de IA, 01/2026 - Actualidad)."}, {"descripcion": "Hands-on proficiency with Python, SQL, and daily use of modern AI and multi-agent coding tools.", "origen": "requisitos", "tipo": "obligatorio", "clase": "herramienta", "estado": "Parcial", "evidencia": "Experiencia con Python, FastAPI, PostgreSQL, SQL; integración con OpenAI y Anthropic y 'tool calling' en asistente interno; proyectos personales con n8n/Make (flows de práctica) — no hay evidencia explícita de uso diario de herramientas multi-agente en producción."}, {"descripcion": "Availability for remote part-time collaboration (~20 hours/week, min. 4 hours/day, 6+ months), flexible around university schedules.", "origen": "requisitos", "tipo": "obligatorio", "clase": "otro", "estado": "No cumple", "evidencia": "sin evidencia de disponibilidad para colaborar ~20 h/sem; CV indica empleo actual como Desarrollador/a de IA (01/2026 - Actualidad)."}, {"descripcion": "Strong working proficiency in English.", "origen": "requisitos", "tipo": "obligatorio", "clase": "idioma", "estado": "Cumple", "evidencia": "Idiomas: Inglés C1 (avanzado)."}], "anios_relevantes": 0.9, "detalle_anios": "Desarrollador/a de IA en startup: 01/2026 - Actualidad (~11 meses). Proyectos personales con LLMs (portfolio, no en producción) — contados como experiencia práctica pero no como roles laborales adicionales.", "motivo": "Buena coincidencia técnica (Python, SQL, OpenAI/Anthropic, tool calling, n8n/Make, English C1) pero tiene menos de 1 año completo en un rol de IA y no hay evidencia clara de disponibilidad para la colaboración part-time requerida."}, "dec": {"prioridad": "C", "base": "B", "ajuste": "baja un nivel (part-time)", "deal_breakers": [], "explicacion": ["obligatorios: 5 | No cumple: 1 | Parcial: 2"]}}, {"t": 80.6, "tipo": "evaluacion", "url": "https://www.linkedin.com/jobs/view/remote-ai-implementation-specialist-at-hirelatam-4494937636", "caracteres": 12000, "ev": {"puesto": "Remote AI Implementation Specialist", "empresa": "HireLATAM", "publicacion_activa": true, "trabajo_principal": "Implementar y mantener flujos y herramientas basadas en IA para operaciones y soporte ejecutivo remoto: automatizaciones, agentes/prompt libraries, dashboards operativos y verificación de outputs.", "categoria": "Implementación / FDE / Solutions con IA", "seniority": "no especifica", "anios_minimos_pedidos": 3, "exige_liderazgo": false, "tipo_contratacion": "full time contractor", "ubicacion_cita": "Remote from Latin America (100% Work From Home)", "ubicacion_valida": "sí", "fecha_publicacion": "1 day ago", "sueldo_texto": "$3,500 – $4,000 USD/month base salary", "sueldo_usd_mensual_max": 4000.0, "requisitos": [{"descripcion": "3+ años de experiencia práctica desplegando herramientas de IA, automatizaciones y sistemas operativos en un entorno de negocio/consultoría/tech.", "origen": "requisitos", "tipo": "obligatorio", "clase": "años", "estado": "Parcial", "evidencia": "Desarrollador/a de IA (Startup traveltech) 01/2026 - Actualidad (asistente LLM interno); automatizaciones con n8n y Make (proyectos personales); automatización con Python (pandas) en Auxiliar Administración 03/2021-12/2024. No alcanza claramente 3+ años exclusivas en AI deployment."}, {"descripcion": "Dominio avanzado de plataformas de IA (ChatGPT, Claude, Grok o similares), herramientas de automatización y suites de productividad, con disciplina de verificación independiente.", "origen": "requisitos", "tipo": "obligatorio", "clase": "herramienta", "estado": "Cumple", "evidencia": "Integración con OpenAI API y Anthropic API; usa Cursor y Claude Code; tool calling en asistente interno; proyectos con n8n y Make; trabajo con Google Sheets y evaluación de respuestas con casos de prueba."}, {"descripcion": "Habilidad para investigación, síntesis y documentación ejecutiva (resumir documentos técnicos en briefs/decks).", "origen": "requisitos", "tipo": "obligatorio", "clase": "habilidad blanda", "estado": "Parcial", "evidencia": "Reportes mensuales de gastos y flujo de caja para la gerencia (Auxiliar Administración); desarrolla asistente interno y evalúa respuestas con casos de prueba; proyecto de tablero con Metabase (visualización/síntesis). No hay evidencia explícita de creación de investor decks o briefing para ejecutivos en contexto técnico complejo."}, {"descripcion": "Capacidad para aprender dominios técnicos complejos y trabajar de forma autónoma (flexibilidad intelectual y autodirección).", "origen": "requisitos", "tipo": "obligatorio", "clase": "habilidad blanda", "estado": "Parcial", "evidencia": "Transición de administración/finanzas a desarrollo e IA; construyó asistentes LLM y múltiples proyectos personales de automatización y dashboards, mostrando iniciativa y aprendizaje autodirigido."}, {"descripcion": "Proficiencia en ecosistemas de colaboración en la nube (OneDrive, Google Workspace) y manejo de múltiples entidades/prioridades.", "origen": "requisitos", "tipo": "obligatorio", "clase": "herramienta", "estado": "Parcial", "evidencia": "Uso de Google Sheets y Google Sheets/Excel avanzado; no hay mención de OneDrive ni experiencia explícita con múltiples entidades corporativas."}, {"descripcion": "Inglés fluido (nivel C1/C2) para comunicación escrita y oral ejecutiva.", "origen": "requisitos", "tipo": "obligatorio", "clase": "idioma", "estado": "Cumple", "evidencia": "Idiomas: Español nativo | Inglés C1 (avanzado)."}, {"descripcion": "Disponibilidad de horario alineado con franjas de trabajo de EE. UU. (full-time, lunes a viernes).", "origen": "requisitos", "tipo": "obligatorio", "clase": "otro", "estado": "Parcial", "evidencia": "Perfil indica interés en empresas de USA/Europa y trabajo remoto desde Argentina, pero no hay declaración explícita en CV sobre disponibilidad de horario alineado con husos horarios de EE. UU."}, {"descripcion": "Infraestructura de workspace remoto (PC de alto rendimiento, webcam HD, auriculares con cancelación, internet empresarial).", "origen": "requisitos", "tipo": "obligatorio", "clase": "otro", "estado": "No cumple", "evidencia": "sin evidencia en CV sobre equipo de home office (webcam/auriculares/internet de grado empresarial)."}, {"descripcion": "(Deseable) Formación o experiencia en ingeniería, construcción, minería, minerales críticos, energía/tar sands o industrias pesadas.", "origen": "requisitos", "tipo": "deseable", "clase": "experiencia en puesto o dominio", "estado": "No cumple", "evidencia": "Formación: Licenciatura en Sistemas de Información (en curso). No hay experiencia ni formación en minería o industrias pesadas."}, {"descripcion": "(Deseable) Experiencia previa con subvenciones federales de EE. UU., apropiaciones, contratos de defensa o apoyo legislativo.", "origen": "requisitos", "tipo": "deseable", "clase": "experiencia en puesto o dominio", "estado": "No cumple", "evidencia": "sin evidencia en CV sobre experiencia con grants/appropriations/defense contracts o lobbying en EE. UU."}, {"descripcion": "(Deseable) Experiencia práctica construyendo apps low-code/no-code, dashboards BI o trackers operativos automatizados.", "origen": "requisitos", "tipo": "deseable", "clase": "herramienta", "estado": "Cumple", "evidencia": "Automatizaciones con n8n y Make (proyectos personales); Tablero de datos abiertos con Metabase; Portal interno de pedidos/stock (Django, API, reportes)."}, {"descripcion": "(Deseable) Familiaridad con reclutamiento internacional, equipos remotos cross-border o procesos de inmigración USMCA/EE. UU.", "origen": "requisitos", "tipo": "deseable", "clase": "experiencia en puesto o dominio", "estado": "No cumple", "evidencia": "sin evidencia en CV sobre experiencia en reclutamiento internacional, coordinación de inmigración o procesos USMCA/visa."}], "anios_relevantes": 1.0, "detalle_anios": "Desarrollador/a de IA (Startup traveltech) 01/2026 - Actualidad (~0.9 años) cuenta como experiencia relevante en implementación de IA. Roles anteriores (Desarrollador/a Full-stack 01/2025-12/2025 y Auxiliar Administración 03/2021-12/2024) incluyen desarrollo y automatizaciones pero no 3+ años específicos en despliegue de soluciones IA en producción; proyectos personales (n8n/Make, LLM projects) no computan como experiencia laboral en producción.", "motivo": "Encaja parcialmente: tiene experiencia práctica con LLMs (OpenAI, Anthropic), tool calling, integraciones backend (Python/FastAPI), automatizaciones (n8n, Make) y dashboards (Metabase), además de inglés C1 y disposición remota desde Argentina; sin embargo no cumple el requisito de 3+ años en despliegue de IA, no muestra experiencia con OneDrive ni evidencia de infraestructura de home office, y no tiene experiencia en el dominio crítico (minería/US federal grants) solicitada."}, "dec": {"prioridad": "B", "base": "B", "ajuste": "sin cambio", "deal_breakers": [], "explicacion": ["obligatorios: 6 | No cumple: 1 | Parcial: 3"]}}, {"t": 84.6, "tipo": "evaluacion", "url": "https://euremotejobs.com/job/operations-specialist-remote-mx-br-or-ar", "caracteres": 4129, "ev": {"puesto": "Operations Specialist", "empresa": "no especifica", "publicacion_activa": true, "trabajo_principal": "Mapear y mejorar workflows de fulfillment/reclutamiento y diseñar, construir y mantener agentes de IA y automatizaciones para optimizar sourcing y operaciones.", "categoria": "Automatización con IA / RPA", "seniority": "no especifica", "anios_minimos_pedidos": 2, "exige_liderazgo": false, "tipo_contratacion": "no especifica", "ubicacion_cita": "This is a remote position open exclusively to candidates currently based in Argentina, Brazil, or Mexico. Applicants must reside in one of these three countries and have valid legal authorization to work in their country of residence. Both requirements are mandatory to be considered for this role.", "ubicacion_valida": "sí", "fecha_publicacion": "no especifica", "sueldo_texto": "no especifica", "sueldo_usd_mensual_max": null, "requisitos": [{"descripcion": "2+ years of experience in operations, process improvement, data analysis, automation, or a related field, ideally within AI, technology, marketplace, or high-growth environments.", "origen": "requisitos", "tipo": "obligatorio", "clase": "años", "estado": "Cumple", "evidencia": "Auxiliar de Administración y Finanzas | 03/2021 - 12/2024 (reportes mensuales y automatización de la consolidación de reportes con Python); además actividad en roles de desarrollo con automatizaciones."}, {"descripcion": "Demonstrated experience identifying inefficiencies, improving business processes, and transforming manual workflows into scalable solutions.", "origen": "requisitos", "tipo": "obligatorio", "clase": "experiencia en puesto o dominio", "estado": "Cumple", "evidencia": "Automatización de la consolidación de reportes con Python (Auxiliar de Administración); Proyectos personales y 'Automatizaciones con n8n y Make' y 'Desarrolla un asistente interno con LLM' en la experiencia actual."}, {"descripcion": "Strong hands-on experience using AI models and tools such as Claude, ChatGPT, Grok, or similar platforms to build practical workflows or AI agents.", "origen": "requisitos", "tipo": "obligatorio", "clase": "herramienta", "estado": "Cumple", "evidencia": "Integración con OpenAI API y Anthropic API; uso de Cursor y Claude Code; proyectos con LLM (categorizador de gastos, clasificador de tickets) y desarrollo de asistente interno con LLM."}, {"descripcion": "Experience integrating Model Context Protocol (MCP) tools into automation workflows.", "origen": "requisitos", "tipo": "obligatorio", "clase": "herramienta", "estado": "No cumple", "evidencia": "sin evidencia"}, {"descripcion": "Strong analytical and data management skills, including proficiency in Excel.", "origen": "requisitos", "tipo": "obligatorio", "clase": "herramienta", "estado": "Cumple", "evidencia": "Excel avanzado (Tecnologías). Reportes mensuales de gastos y flujo de caja en Excel y Google Sheets (Auxiliar de Administración)."}, {"descripcion": "Ability to work independently, take ownership of projects, and solve problems in fast-changing environments.", "origen": "requisitos", "tipo": "obligatorio", "clase": "habilidad blanda", "estado": "Cumple", "evidencia": "Desarrolla un asistente interno con LLM (startup) y múltiples proyectos personales (categorizador, clasificador, automatizaciones), que indican iniciativa y ownership."}, {"descripcion": "Strong communication and stakeholder management skills, with the ability to document processes and support the adoption of new technologies.", "origen": "requisitos", "tipo": "obligatorio", "clase": "habilidad blanda", "estado": "Parcial", "evidencia": "Reportes mensuales para la gerencia (Auxiliar de Administración) muestran comunicación hacia stakeholders, pero no hay mención explícita de gestión de stakeholders ni documentación de adopción de tecnologías."}, {"descripcion": "Curiosity, adaptability, and enthusiasm for exploring emerging AI technologies and applying them to real operational challenges.", "origen": "requisitos", "tipo": "obligatorio", "clase": "habilidad blanda", "estado": "Cumple", "evidencia": "Perfil y proyectos personales: múltiples iniciativas con LLMs, automatizaciones con n8n/Make y estudio en curso de Lic. en Sistemas de Información."}, {"descripcion": "Experience with automation platforms or scripting tools such as Python, Google Apps Script, Zapier, Make, or similar.", "origen": "requisitos", "tipo": "deseable", "clase": "herramienta", "estado": "Cumple", "evidencia": "Python (backend y scripts), 'Automatizaciones con n8n y Make' en proyectos personales y 'Automatización de la consolidación de reportes con Python' en rol administrativo."}, {"descripcion": "Experience working with APIs, complex JSON data structures, Git, or version control.", "origen": "requisitos", "tipo": "deseable", "clase": "herramienta", "estado": "Cumple", "evidencia": "Integración con OpenAI API y Anthropic API; backend en Python con APIs (FastAPI/Django REST); control de versiones con Git y GitHub."}, {"descripcion": "Knowledge of SQL and data visualization or reporting tools.", "origen": "requisitos", "tipo": "deseable", "clase": "herramienta", "estado": "Cumple", "evidencia": "SQL, PostgreSQL, DuckDB y uso de Metabase; proyecto 'Tablero de datos abiertos de transporte público'."}, {"descripcion": "Experience developing, deploying, or maintaining autonomous AI agents or agentic workflows.", "origen": "requisitos", "tipo": "deseable", "clase": "experiencia en puesto o dominio", "estado": "Cumple", "evidencia": "Desarrolla un asistente interno con LLM que incluye prompts, tool calling y evaluación de respuestas; proyectos personales que usan LLM para flujos automatizados."}, {"descripcion": "Familiarity with AI-powered sourcing, recruitment operations, contributor management, or talent acquisition tools.", "origen": "requisitos", "tipo": "deseable", "clase": "experiencia en puesto o dominio", "estado": "No cumple", "evidencia": "sin evidencia"}, {"descripcion": "Experience supporting large-scale, global operations or cross-functional teams.", "origen": "requisitos", "tipo": "deseable", "clase": "experiencia en puesto o dominio", "estado": "No cumple", "evidencia": "sin evidencia"}], "anios_relevantes": 4.0, "detalle_anios": "Auxiliar de Administración y Finanzas: 03/2021 - 12/2024 (~3 años 10 meses) relevante por operaciones, reportes y automatización; Desarrollador/a de IA: 01/2026 - Actualidad (~11 meses) relevante por construcción de agentes/automatizaciones con LLM.", "motivo": "Encaja: tiene experiencia operativa y en automatización (Python, Excel, n8n/Make), experiencia práctica con LLMs y APIs (OpenAI, Anthropic, Claude), y reside en Argentina con autorización de trabajo; faltan evidencias de MCP y experiencia específica en sourcing/recruitment tools o en operaciones globales."}, "dec": {"prioridad": "A", "base": "A", "ajuste": "sin cambio", "deal_breakers": [], "explicacion": ["obligatorios: 5 | No cumple: 1 | Parcial: 0"]}}, {"t": 91.5, "tipo": "evaluacion", "url": "https://jobgether.com/offer/6ae812495f4c309bcf5b8ee8-remote-customer-experience-retention-ai-operations-manager-dtc-ecommerce", "caracteres": 7181, "ev": {"puesto": "Remote Customer Experience, Retention & AI Operations Manager (DTC Ecommerce)", "empresa": "HireLATAM", "publicacion_activa": true, "trabajo_principal": "Responsable end-to-end de experiencia de cliente, retención, Voice of Customer, sistemas AI en producción y mejoras operativas/automatizaciones.", "categoria": "AI Ops / procesos con IA", "seniority": "no especifica", "anios_minimos_pedidos": null, "exige_liderazgo": true, "tipo_contratacion": "full time contractor", "ubicacion_cita": "Remote from Latin America", "ubicacion_valida": "sí", "fecha_publicacion": "no especifica", "sueldo_texto": "$2,600 – $2,900 USD/month", "sueldo_usd_mensual_max": 2900.0, "requisitos": [{"descripcion": "Ser talento latinoamericano trabajando desde Latinoamérica (knockout de ciudadanía/ubicación).", "origen": "requisitos", "tipo": "obligatorio", "clase": "otro", "estado": "Cumple", "evidencia": "Córdoba, Argentina; perfil indica 'Vive en Córdoba capital (Argentina). Solo tiene ciudadanía argentina y quiere trabajar DESDE ARGENTINA'."}, {"descripcion": "Disponibilidad para trabajar Lunes a Viernes, 9:00 AM – 5:00 PM US Eastern Time.", "origen": "requisitos", "tipo": "obligatorio", "clase": "otro", "estado": "No cumple", "evidencia": "sin evidencia en el CV sobre disponibilidad para horario ET (no se menciona disponibilidad horaria)."}, {"descripcion": "Voice/Video recording REQUIRED: al menos 30 segundos en inglés para la postulación (knockout de aplicación).", "origen": "requisitos", "tipo": "obligatorio", "clase": "idioma", "estado": "Cumple", "evidencia": "Inglés C1 (avanzado) listado en 'Tecnologías e idiomas'."}, {"descripcion": "Mano a mano con ownership de asistentes AI en producción y plataformas de automatización de workflows (producción-level AI support assistants y workflow automation platforms).", "origen": "requisitos", "tipo": "obligatorio", "clase": "herramienta", "estado": "Cumple", "evidencia": "Rol actual: 'Desarrolla un asistente interno con LLM ... prompts, tool calling contra la API interna y evaluación de respuestas con casos de prueba.' Backend en Python (FastAPI); integración con OpenAI API y Anthropic API. Además, proyectos con n8n y Make (aunque en portfolio como flujos de práctica)."}, {"descripcion": "Experiencia previa trabajando dentro de una marca DTC ecommerce o suscripción (ideal/strongly preferred).", "origen": "requisitos", "tipo": "deseable", "clase": "experiencia en puesto o dominio", "estado": "No cumple", "evidencia": "Experiencia listada en CV: startup de traveltech y distribuidora mayorista; no hay evidencia de haber trabajado en una marca DTC ecommerce o negocio por suscripción."}], "anios_relevantes": 1.0, "detalle_anios": "Desarrollador/a de IA (startup traveltech) 01/2026 - Actualidad (~11 meses) — desarrollo de asistente interno con LLM (relevante para AI Ops). Roles previos (01/2025-12/2025 Full-stack) son parcialmente relevantes pero no centrados en AI Ops.", "motivo": "El candidato cumple fuertemente la parte de AI Ops/automatización (asistente interno en producción, integración OpenAI/Anthropic, experiencia con n8n/Make en proyectos) y cumple ubicación/idioma; sin embargo no muestra experiencia en DTC/subscription ni evidencia de disponibilidad para el horario ET ni experiencia de liderazgo de equipos requerida por un rol 'Manager'."}, "dec": {"prioridad": "B", "base": "B", "ajuste": "sin cambio", "deal_breakers": [], "explicacion": ["obligatorios: 4 | No cumple: 1 | Parcial: 0"]}}, {"t": 96.4, "tipo": "respuesta_agente", "texto": "Evalué 6 ofertas. Las búsquedas en español e inglés centradas en \"automatización\"/\"AI implementation\" y las que incluían \"junior\"/\"remoto/LatAm\" funcionaron mejor para encontrar coincidencias con prioridad A/B."}, {"t": 96.4, "tipo": "investigacion_inicio", "empresa": "no especifica"}, {"t": 96.4, "tipo": "investigacion_inicio", "empresa": "Hidden Company"}, {"t": 96.4, "tipo": "investigacion_inicio", "empresa": "HireLATAM"}, {"t": 99.5, "tipo": "investigador_lectura", "empresa": "Hidden Company", "url": "https://dailyremote.com/remote-job/especialista-de-automatizacion-bpm-rpa-ia-5973990"}, {"t": 102.3, "tipo": "investigador_busqueda", "empresa": "HireLATAM", "consulta": "HireLATAM company website"}, {"t": 102.3, "tipo": "investigador_busqueda", "empresa": "HireLATAM", "consulta": "HireLATAM LinkedIn"}, {"t": 102.3, "tipo": "investigador_busqueda", "empresa": "HireLATAM", "consulta": "HireLATAM Crunchbase"}, {"t": 102.3, "tipo": "investigador_lectura", "empresa": "HireLATAM", "url": "https://www.linkedin.com/jobs/view/remote-ai-implementation-specialist-at-hirelatam-4494937636"}, {"t": 109.0, "tipo": "investigador_busqueda", "empresa": "Hidden Company", "consulta": "\"Hidden Company\" DailyRemote \"Especialista de Automatización\""}, {"t": 112.6, "tipo": "investigador_busqueda", "empresa": "Hidden Company", "consulta": "\"[Hidden Company]\" \"DailyRemote\" meaning hidden company employer hidden"}, {"t": 118.1, "tipo": "investigador_busqueda", "empresa": "Hidden Company", "consulta": "DailyRemote site dailyremote.com about company LinkedIn Crunchbase DailyRemote headquarters"}, {"t": 127.0, "tipo": "investigacion_fin", "empresa": "HireLATAM", "perfil": {"empresa": "HireLATAM", "es_intermediario": true, "cliente_final": "no encontrado", "que_hace": "Agencia de reclutamiento/nearshore que conecta empresas de EE. UU. con talento remoto en América Latina y ofrece colocaciones y servicios opcionales de nómina.", "tamanio": "no encontrado", "sede": "Durango, CO, United States", "etapa_financiamiento": "no encontrado", "uso_de_ia": "no encontrado", "contrata_en_latam": "sí", "senales_positivas": ["Sitio web oficial activo (hirelatam.com) y presencia corporativa en LinkedIn", "Oferta pública con rango salarial claro ($3,500–$4,000 USD/mes) en la publicación de puesto", "Modelo de servicio nearshore y tarifa plana mencionada en su sitio (transparencia de modelo de negocio)"], "alertas": ["Reseñas negativas en Trustpilot (TrustScore 2.0/5, reseñas críticas) — https://www.trustpilot.com/review/hirelatam.com"], "fuentes": ["https://www.linkedin.com/jobs/view/remote-ai-implementation-specialist-at-hirelatam-4494937636", "https://hirelatam.com", "https://tavily.com/knowledge/company/y2u3yMEtRjQW", "https://tracxn.com/d/companies/hirelatam/__9dyaOrhbGqQJPytb-Yol9jz-9DpSMCaEg79zBNMxrU4", "https://www.trustpilot.com/review/hirelatam.com", "https://www.linkedin.com/company/hirelatam"]}}, {"t": 127.0, "tipo": "investigacion_inicio", "empresa": "Agentics IA"}, {"t": 130.3, "tipo": "investigador_busqueda", "empresa": "Agentics IA", "consulta": "Agentics IA empresa AgenticsIA Argentina Agentics IA n8n"}, {"t": 130.3, "tipo": "investigador_busqueda", "empresa": "Agentics IA", "consulta": "Agentics IA LinkedIn"}, {"t": 130.3, "tipo": "investigador_busqueda", "empresa": "Agentics IA", "consulta": "Agentics IA sitio oficial"}, {"t": 130.3, "tipo": "investigador_lectura", "empresa": "Agentics IA", "url": "https://ar.linkedin.com/jobs/view/desarrollador-a-de-automatizaci%C3%B3n-e-integraciones-n8n-y-c%C3%B3digo-%E2%80%94-por-proyecto-con-posibilidad-full-time-at-agentics-ia-4494499990"}, {"t": 132.2, "tipo": "investigacion_fin", "empresa": "Hidden Company", "perfil": {"empresa": "Hidden Company", "es_intermediario": true, "cliente_final": "no encontrado", "que_hace": "no encontrado", "tamanio": "no encontrado", "sede": "no encontrado", "etapa_financiamiento": "no encontrado", "uso_de_ia": "no encontrado", "contrata_en_latam": "no encontrado", "senales_positivas": ["Oferta publicada en DailyRemote (plataforma de empleo remota conocida) — fuente: https://dailyremote.com/remote-job/especialista-de-automatizacion-bpm-rpa-ia-5973990", "DailyRemote es una plataforma con presencia pública y reseñas; funciona como agregador de ofertas remotas — fuente: https://www.linkedin.com/company/dailyremote y https://www.betterteam.com/dailyremote"], "alertas": ["El empleador está oculto en la oferta (aparece como \"[Hidden Company]\") y no hay enlace ni datos verificables de la empresa en la publicación — fuente: https://dailyremote.com/remote-job/especialista-de-automatizacion-bpm-rpa-ia-5973990", "La descripción visible contiene texto placeholder/Lorem ipsum y la oferta exige 'Unlock this job' (acceso de pago/premium) para ver detalles del empleador — fuente: https://dailyremote.com/remote-job/especialista-de-automatizacion-bpm-rpa-ia-5973990 y https://dailyremote.com/premium", "Reseñas y análisis públicos indican que DailyRemote suele ocultar el nombre del empleador y requiere pago para ver empleadores completos en muchas ofertas — fuente: https://www.remotejobassistant.com/blog/dailyremote-review"], "fuentes": ["https://dailyremote.com/remote-job/especialista-de-automatizacion-bpm-rpa-ia-5973990", "https://dailyremote.com/premium", "https://www.remotejobassistant.com/blog/dailyremote-review", "https://www.linkedin.com/company/dailyremote", "https://www.betterteam.com/dailyremote"]}}, {"t": 132.2, "tipo": "investigacion_inicio", "empresa": "IQ Vector AI"}, {"t": 136.3, "tipo": "investigador_busqueda", "empresa": "IQ Vector AI", "consulta": "IQ Vector AI"}, {"t": 136.3, "tipo": "investigador_busqueda", "empresa": "IQ Vector AI", "consulta": "IQ Vector AI LinkedIn"}, {"t": 136.3, "tipo": "investigador_busqueda", "empresa": "IQ Vector AI", "consulta": "IQ Vector AI Crunchbase"}, {"t": 140.9, "tipo": "investigador_lectura", "empresa": "IQ Vector AI", "url": "https://wellfound.com/jobs/5044732-junior-ai-engineer"}, {"t": 140.9, "tipo": "investigador_lectura", "empresa": "IQ Vector AI", "url": "https://wellfound.com/company/iq-vector-ai"}, {"t": 143.7, "tipo": "investigador_lectura", "empresa": "IQ Vector AI", "url": "https://iqvector.ai"}, {"t": 147.4, "tipo": "investigacion_fin", "empresa": "Agentics IA", "perfil": {"empresa": "Agentics IA", "es_intermediario": false, "cliente_final": "no encontrado", "que_hace": "Crea agentes de IA y soluciones de automatización e integraciones para e-commerce y empresas, usando herramientas como n8n.", "tamanio": "1-10 empleados", "sede": "Argentina", "etapa_financiamiento": "no encontrado", "uso_de_ia": "Desarrolla agentes de IA para e-commerce y automatización de procesos; orquesta flujos con n8n e integra código personalizado.", "contrata_en_latam": "sí", "senales_positivas": ["Oferta publicada en LinkedIn", "Empresa tiene página activa en LinkedIn", "Rol especifica uso de n8n y desarrollo de integraciones", "Oferta menciona posibilidad de paso a full-time"], "alertas": [], "fuentes": ["https://ar.linkedin.com/jobs/view/desarrollador-a-de-automatizaci%C3%B3n-e-integraciones-n8n-y-c%C3%B3digo-%E2%80%94-por-proyecto-con-posibilidad-full-time-at-agentics-ia-4494499990", "https://www.linkedin.com/company/agentics-ia", "https://tavily.com/knowledge/company/tSVKtelQfr5x", "https://www.websia.com.br/es/inteligencia-artificial/agentics-ai-orquestracao-para-empresas/telecomunicaciones"]}}, {"t": 161.4, "tipo": "investigacion_fin", "empresa": "IQ Vector AI", "perfil": {"empresa": "IQ Vector AI", "es_intermediario": false, "cliente_final": "no encontrado", "que_hace": "Plataforma de Talent Intelligence y sistemas multi-agente de IA para evaluar, verificar y asignar talento técnico a equipos y proyectos B2B.", "tamanio": "no encontrado", "sede": "no encontrado", "etapa_financiamiento": "no encontrado", "uso_de_ia": "Orquesta swarms de agentes de IA, grafos soberanos de talento, verificación criptográfica y sandboxes telemetry (@cloudflare/computer) para evaluar y automatizar procesos de selección y prototipado.", "contrata_en_latam": "sí", "senales_positivas": ["Oferta publicada en Wellfound (vacante Junior AI Engineer) — https://wellfound.com/jobs/5044732-junior-ai-engineer", "Sitio oficial activo con descripción detallada del producto y metodología (Sovereign Talent Graph, Verification Funnel) — https://iqvector.ai", "Proceso de aplicación directo y formulario de candidatos publicado (Baserow) — https://baserow.io/form/5dGFgfNPjhbG9qpSw8A3yGNK72vJQkGmkr__j_qmyn8", "La oferta indica trabajo directo con el CEO y el equipo fundador (mentoría directa) — https://wellfound.com/jobs/5044732-junior-ai-engineer"], "alertas": [], "fuentes": ["https://wellfound.com/jobs/5044732-junior-ai-engineer", "https://wellfound.com/company/iq-vector-ai", "https://iqvector.ai"]}}, {"t": 701.0, "tipo": "investigador_busqueda", "empresa": "no especifica", "consulta": "https://euremotejobs.com/job/operations-specialist-remote-mx-br-or-ar"}, {"t": 704.5, "tipo": "investigador_lectura", "empresa": "no especifica", "url": "https://euremotejobs.com/job/operations-specialist-remote-mx-br-or-ar"}, {"t": 708.1, "tipo": "investigador_busqueda", "empresa": "no especifica", "consulta": "\"Operations Specialist\" \"Expert Operations (XOps)\" \"Euremotejobs\""}, {"t": 713.3, "tipo": "investigador_busqueda", "empresa": "no especifica", "consulta": "site:euremotejobs.com \"Operations Specialist\" \"Apply\" \"Expert Operations\""}, {"t": 733.2, "tipo": "investigacion_fin", "empresa": "no especifica", "perfil": {"empresa": "no especifica", "es_intermediario": true, "cliente_final": "no encontrado", "que_hace": "Portal de ofertas de trabajo remoto (job board) que publica y difunde vacantes para empresas.", "tamanio": "no encontrado", "sede": "Donegal, Ireland (según perfil público del portal)", "etapa_financiamiento": "no encontrado", "uso_de_ia": "El puesto indica uso intensivo de IA para automatizaciones, agentes AI y sourcing; la publicación busca quien construya flujos y agentes IA (uso interno/operacional).", "contrata_en_latam": "sí", "senales_positivas": ["Puesto remoto explícitamente abierto a Argentina, Brasil y México (candidates must reside in AR/BR/MX). https://euremotejobs.com/job/operations-specialist-remote-mx-br-or-ar", "Descripción centrada en automatización y agentes IA—demanda de habilidades modernas en modelos y herramientas (ChatGPT, Claude, Grok, MCP). https://euremotejobs.com/job/operations-specialist-remote-mx-br-or-ar", "Publicado en EU Remote Jobs, un portal dedicado a ofertas remotas. https://tavily.com/knowledge/company/S9zXUJWQN6nV"], "alertas": [], "fuentes": ["https://euremotejobs.com/job/operations-specialist-remote-mx-br-or-ar", "https://tavily.com/knowledge/company/S9zXUJWQN6nV", "https://euremotejobs.com/"]}}, {"t": 733.2, "tipo": "planilla", "texto": "Planilla: no se escribió (--sin-planilla)."}]}</script>
+<script>
+{
+const T = JSON.parse(document.getElementById('traza').textContent);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return String(u ?? ''); } };
+const link = (u, t) => /^https?:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || host(u))}</a>` : esc(t || u);
+const STATIONS = [
+  {n:'Search', c:'var(--blue)', who:'agent'},
+  {n:'Read & extract', c:'var(--amber)', who:'LLM'},
+  {n:'Decide', c:'var(--red)', who:'code'},
+  {n:'Research', c:'var(--green)', who:'sub-agents'},
+  {n:'Sheet', c:'var(--ink)', who:'code'}
+];
+const ORDER = {A:0, B:1, C:2, DESCARTAR:3};
+
+// One playback step per thing worth seeing; an evaluation is shown as two: extract (LLM) then decide (code)
+const steps = [];
+for (const e of T.eventos) {
+  if (e.tipo === 'evaluacion') {
+    steps.push({k:'extract', s:1, e});
+    if (e.ev) steps.push({k:'decide', s:2, e});
+  } else if (e.tipo === 'busqueda') steps.push({k:'search', s:0, e});
+  else if (e.tipo === 'respuesta_agente') steps.push({k:'answer', s:0, e});
+  else if (e.tipo.startsWith('investiga')) steps.push({k:e.tipo, s:3, e});
+  else if (e.tipo === 'planilla') steps.push({k:'sheet', s:4, e});
+}
+const evals = T.eventos.filter(e => e.tipo === 'evaluacion' && e.ev);
+const totalT = T.eventos.length ? T.eventos[T.eventos.length - 1].t : 0;
+
+const $ = id => document.getElementById(id);
+const facts = [
+  [totalT >= 120 ? Math.round(totalT / 60) + ' min' : Math.round(totalT) + ' s', 'run time'],
+  [T.eventos.filter(e => e.tipo === 'busqueda').length, 'searches'],
+  [T.eventos.filter(e => e.tipo === 'evaluacion').length, 'postings read'],
+  [evals.filter(e => e.dec.prioridad !== 'DESCARTAR').length, 'matches'],
+  [new Set(T.eventos.filter(e => e.tipo === 'investigacion_inicio').map(e => e.empresa)).size, 'companies researched']
+];
+$('facts').innerHTML = facts.map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+$('scrub').max = steps.length;
+
+let idx = steps.length, sel = null, timer = null;
+
+function counts(n) {
+  const c = {q:0, read:0, pr:{A:0,B:0,C:0,DESCARTAR:0}, co:new Set(), done:new Set(), sheet:''};
+  for (const st of steps.slice(0, n)) {
+    if (st.k === 'search') c.q++;
+    if (st.k === 'extract') c.read++;
+    if (st.k === 'decide') c.pr[st.e.dec.prioridad]++;
+    if (st.k === 'investigacion_inicio') c.co.add(st.e.empresa);
+    if (st.k === 'investigacion_fin') c.done.add(st.e.empresa);
+    if (st.k === 'sheet') c.sheet = 'saved';
+  }
+  return c;
+}
+
+function label(st) {
+  const e = st.e;
+  switch (st.k) {
+    case 'search': return [`Searched “${e.consulta}”`, `${e.resultados.length} result${e.resultados.length === 1 ? '' : 's'} kept after URL filters`];
+    case 'extract': return e.error ? [`Could not read ${host(e.url)}`, e.error] : [`Read ${host(e.url)}`, `${(e.caracteres || 0).toLocaleString('en')} chars → ${e.ev.requisitos.length} requirements extracted`];
+    case 'decide': return [`${e.ev.puesto} — ${e.ev.empresa}`, `rules → ${e.dec.prioridad}`];
+    case 'answer': return ['Search agent finished', e.texto];
+    case 'investigacion_inicio': return [`Sub-agent started: ${e.empresa}`, 'runs in parallel with the others'];
+    case 'investigador_busqueda': return [`${e.empresa}: searched “${e.consulta}”`, 'company research'];
+    case 'investigador_lectura': return [`${e.empresa}: read ${host(e.url)}`, 'company research'];
+    case 'investigacion_fin': return [`${e.empresa} researched`, e.perfil ? (e.perfil.es_intermediario ? 'staffing agency or job board' : e.perfil.que_hace) : 'could not complete'];
+    case 'sheet': return ['Google Sheet', e.texto];
+  }
+  return [st.k, ''];
+}
+
+function stateClass(c, n, i) {
+  const vals = [c.q, c.read, c.pr.A + c.pr.B + c.pr.C + c.pr.DESCARTAR, c.done.size, c.sheet ? 1 : 0];
+  return vals[i] ? 'done' : '';
+}
+
+function render() {
+  const c = counts(idx);
+  const cur = idx ? steps[idx - 1].s : -1;
+  const sub = [
+    `${c.q} queries`,
+    `${c.read} pages`,
+    `A ${c.pr.A} · B ${c.pr.B} · C ${c.pr.C} · out ${c.pr.DESCARTAR}`,
+    `${c.done.size}/${Math.max(c.co.size, c.done.size)} companies`,
+    c.sheet ? 'rows filed' : 'waiting'
+  ];
+  const big = [c.q, c.read, c.pr.A + c.pr.B + c.pr.C, c.done.size, c.sheet ? 'CHECK' : '–'];
+  const CHECK = '<svg viewBox="0 0 24 24" aria-label="done"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $('metro').innerHTML = STATIONS.map((s, i) => `<div class="st ${i === cur ? 'on' : ''} ${stateClass(c, idx, i)}" style="--c:${s.c}">
+    <div class="dot">${big[i] === 'CHECK' ? CHECK : esc(big[i])}</div><div><h3>${esc(s.n)}</h3><p>${esc(sub[i])}</p><span class="who">${esc(s.who)}</span></div></div>`).join('');
+  $('log').innerHTML = steps.slice(0, idx).map((st, i) => {
+    const [a, b] = label(st);
+    return `<li class="item ${i === (sel ?? idx - 1) ? 'sel' : ''}" data-i="${i}" tabindex="0" style="--c:${STATIONS[st.s].c}"><i></i><div>${esc(a)}<small>t+${esc(st.e.t)}s · ${esc(b)}</small></div></li>`;
+  }).join('') || '<li class="item empty"><span></span>Press “Replay the run” to watch it step by step.</li>';
+  $('scrub').value = idx;
+  $('pos').textContent = `step ${idx} of ${steps.length}`;
+  $('play').textContent = timer ? 'Pause' : (idx >= steps.length ? 'Replay the run' : 'Continue');
+  $('play').classList.toggle('playing', !!timer);
+  showDetail(sel ?? idx - 1);
+  if (timer) { const l = $('log'); l.scrollTop = l.scrollHeight; }
+}
+
+function reqList(ev) {
+  const chip = {'Cumple':['ok','meets'], 'Parcial':['pa','partial'], 'No cumple':['no','missing']};
+  const reqs = ev.requisitos.filter(r => r.origen === 'requisitos');
+  if (!reqs.length) return '<p class="empty">No requirement list found on the page.</p>';
+  return '<ul class="req">' + reqs.map(r => `<li><span class="chip ${r.clase === 'habilidad blanda' ? '' : chip[r.estado][0]}">${r.clase === 'habilidad blanda' ? 'soft skill' : chip[r.estado][1]}</span><span>${esc(r.descripcion)}${r.tipo === 'deseable' ? ' <small class="empty">(nice to have)</small>' : ''}</span></li>`).join('') + '</ul>';
+}
+
+function showDetail(i) {
+  const d = $('detail');
+  if (i < 0 || !steps[i]) { d.innerHTML = '<p class="empty">Each step shows its details here.</p>'; return; }
+  const st = steps[i], e = st.e, s = STATIONS[st.s];
+  d.style.setProperty('--c', s.c);
+  let h = `<p class="kicker">${esc(s.n)} · done by ${esc(s.who)} · t+${esc(e.t)}s</p>`;
+  if (st.k === 'search') {
+    h += `<h3>“${esc(e.consulta)}”</h3><p class="empty">The agent wrote this query. Results that are profiles, company cards or social posts were dropped by code before the model saw them.</p><ul class="req">${e.resultados.map(r => `<li><span class="chip ok">kept</span><span>${link(r.url, r.titulo)}</span></li>`).join('')}</ul>`;
+  } else if (st.k === 'extract') {
+    if (e.error) h += `<h3>${link(e.url)}</h3><p>${esc(e.error)}. The run continues with the next posting.</p>`;
+    else {
+      const v = e.ev;
+      h += `<h3>${esc(v.puesto)}</h3><p>${link(e.url, v.empresa)}</p><dl class="kv">
+        <dt>Day-to-day</dt><dd>${esc(v.trabajo_principal)}</dd><dt>Category</dt><dd>${esc(v.categoria)}</dd>
+        <dt>Location</dt><dd>${esc(v.ubicacion_cita)} → ${esc(v.ubicacion_valida)}</dd>
+        <dt>Seniority</dt><dd>${esc(v.seniority)}${v.anios_minimos_pedidos ? ', ' + esc(v.anios_minimos_pedidos) + '+ years' : ''}</dd>
+        <dt>Contract</dt><dd>${esc(v.tipo_contratacion)}</dd><dt>Salary</dt><dd>${esc(v.sueldo_texto)}</dd></dl>
+        <p class="kicker" style="--c:var(--mute)">Requirements, judged against the CV (soft skills are listed but not scored)</p>${reqList(v)}`;
+    }
+  } else if (st.k === 'decide') {
+    const v = e.ev, dc = e.dec;
+    h += `<h3><span class="pr ${esc(dc.prioridad)}">${esc(dc.prioridad === 'DESCARTAR' ? 'Out' : dc.prioridad)}</span> ${esc(v.puesto)}</h3><p>${esc(v.empresa)} · ${esc(v.motivo)}</p>
+      <div class="calc"><b>decidir.py</b><br>${dc.deal_breakers.length ? 'Deal-breaker: ' + dc.deal_breakers.map(esc).join('; ') : dc.explicacion.map(esc).join('<br>')}<br>Base ${esc(dc.base)} → ${esc(dc.ajuste)} → <strong>${esc(dc.prioridad)}</strong></div>
+      <p class="note">Same fields in, same priority out. These rules have 31 unit tests.</p>`;
+  } else if (st.k === 'investigacion_fin' && e.perfil) {
+    const p = e.perfil;
+    h += `<h3>${esc(p.empresa)}</h3><p>${esc(p.que_hace)}</p><dl class="kv"><dt>Size</dt><dd>${esc(p.tamanio)}</dd><dt>HQ</dt><dd>${esc(p.sede)}</dd>
+      <dt>Funding</dt><dd>${esc(p.etapa_financiamiento)}</dd><dt>AI use</dt><dd>${esc(p.uso_de_ia)}</dd><dt>Hires in LatAm</dt><dd>${esc(p.contrata_en_latam)}</dd>
+      ${p.es_intermediario ? `<dt>Note</dt><dd>Staffing agency or job board (client: ${esc(p.cliente_final)})</dd>` : ''}</dl>
+      ${p.alertas.length ? '<p class="kicker" style="--c:var(--red)">Red flags</p><ul class="req">' + p.alertas.map(a => `<li><span class="chip no">flag</span><span>${esc(a)}</span></li>`).join('') + '</ul>' : ''}
+      <p class="note">Sources: ${p.fuentes.map(u => link(u)).join(', ') || 'none listed'}</p>`;
+  } else {
+    const [a, b] = label(st);
+    h += `<h3>${esc(a)}</h3><p>${esc(b)}</p>`;
+  }
+  d.innerHTML = h;
+}
+
+// results table (final state of the run)
+const rows = evals.slice().sort((a, b) => ORDER[a.dec.prioridad] - ORDER[b.dec.prioridad]);
+$('res').innerHTML = '<thead><tr><th>Priority</th><th>Role</th><th>Company</th><th>Category</th><th>Why</th></tr></thead><tbody>' +
+  rows.map(e => `<tr><td data-l="Priority"><span class="pr ${esc(e.dec.prioridad)}">${esc(e.dec.prioridad === 'DESCARTAR' ? 'Out' : e.dec.prioridad)}</span></td>
+    <td data-l="Role">${link(e.url, e.ev.puesto)}</td><td data-l="Company">${esc(e.ev.empresa)}</td><td data-l="Category">${esc(e.ev.categoria)}</td>
+    <td data-l="Why">${esc(e.dec.deal_breakers.length ? e.dec.deal_breakers.join('; ') : e.ev.motivo)}</td></tr>`).join('') + '</tbody>';
+const m = rows.filter(e => e.dec.prioridad !== 'DESCARTAR').length;
+$('res-title').textContent = `What this run found: ${m} match${m === 1 ? '' : 'es'} out of ${rows.length} postings evaluated`;
+
+function stop() { clearTimeout(timer); timer = null; }
+function tick() {
+  if (idx >= steps.length) { stop(); render(); return; }
+  idx++; sel = null; render();
+  const gap = idx < steps.length ? steps[idx].e.t - steps[idx - 1].e.t : 0;
+  timer = setTimeout(tick, Math.min(Math.max(gap, 0.35), 1.4) * 1000 / Number($('speed').value));
+  render();
+}
+$('play').addEventListener('click', () => {
+  if (timer) { stop(); render(); return; }
+  if (idx >= steps.length) idx = 0;
+  sel = null; timer = setTimeout(tick, 150); render();
+});
+$('step').addEventListener('click', () => { stop(); if (idx < steps.length) idx++; sel = null; render(); });
+$('reset').addEventListener('click', () => { stop(); idx = 0; sel = null; render(); });
+$('scrub').addEventListener('input', ev => { stop(); idx = Number(ev.target.value); sel = null; render(); });
+$('log').addEventListener('click', ev => { const li = ev.target.closest('[data-i]'); if (li) { sel = Number(li.dataset.i); render(); } });
+$('log').addEventListener('keydown', ev => { if (ev.key === 'Enter') { const li = ev.target.closest('[data-i]'); if (li) { sel = Number(li.dataset.i); render(); } } });
+
+// open on the most interesting step: the best match's decision
+const best = steps.findIndex(st => st.k === 'decide' && rows[0] && st.e === rows[0]);
+sel = best >= 0 ? best : null;
+render();
+}
+</script>
+</body>
+</html>

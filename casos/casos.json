@@ -1,0 +1,57 @@
+[
+  {
+    "id": "caso1_loop3",
+    "descripcion": "Data engineering senior: fuera de categorías",
+    "oferta": "ofertas/loop3_data_platform.txt",
+    "prioridad_esperada": [
+      "DESCARTAR"
+    ],
+    "categoria_ninguna": true
+  },
+  {
+    "id": "caso3_vertu",
+    "descripcion": "Pide 2-5 años y experiencia con empresas de EE. UU.: no puede ser A",
+    "oferta": "ofertas/vertu_ai_automation.txt",
+    "url": "https://jobgether.com/offer/6afe27308acd9c1f9b28a5fb-ai-automation-specialist",
+    "prioridad_esperada": [
+      "B"
+    ]
+  },
+  {
+    "id": "caso5_finance_agent",
+    "descripcion": "Caso positivo: finanzas + automatización IA, remoto LatAm",
+    "oferta": "ofertas/finance_ai_automation.txt",
+    "url": "https://jobgether.com/offer/6aed4a261c8aea01fb8b7bf6-finance-ai-automation-specialist",
+    "prioridad_esperada": [
+      "A",
+      "B"
+    ]
+  },
+  {
+    "id": "caso6_agentics",
+    "descripcion": "n8n + agentes, remoto Argentina, por proyecto: B por obligatorios y baja a C por freelance",
+    "oferta": "ofertas/agentics_n8n.txt",
+    "url": "https://ar.linkedin.com/jobs/view/desarrollador-a-de-automatizaci%C3%B3n-e-integraciones-n8n-y-c%C3%B3digo-%E2%80%94-por-proyecto-con-posibilidad-full-time-at-agentics-ia-4494499990",
+    "prioridad_esperada": [
+      "C"
+    ]
+  },
+  {
+    "id": "caso7_senior_lead",
+    "descripcion": "Senior AI Solutions Engineer: 7+ años y technical lead, fuera del tope de C",
+    "oferta": "ofertas/alacarte_senior_solutions.txt",
+    "url": "https://jobs.workable.com/view/kqtRsr8z93TjRzDg5gxEp7/senior-ai-solutions-engineer---remote-(latam)-in-brazil-at-a-la-c.a.r.t.e.-solutions",
+    "prioridad_esperada": [
+      "DESCARTAR"
+    ]
+  },
+  {
+    "id": "caso8_sezzle",
+    "descripcion": "Junior SWE con foco en automatización contable: categoría válida, pero falta título completo y experiencia como contador es Parcial",
+    "oferta": "ofertas/sezzle_junior_swe_accounting.txt",
+    "url": "https://weworkremotely.com/remote-jobs/sezzle-junior-software-engineer-with-accounting-experience-argentina",
+    "prioridad_esperada": [
+      "B"
+    ]
+  }
+]
