@@ -1,8 +1,6 @@
 name: Búsqueda de empleo
 
 on:
-  schedule:
-    - cron: "17 11 * * 1,4"   # lunes y jueves 11:17 UTC = 08:17 en Argentina
   workflow_dispatch:           # botón "Run workflow" para correrlo a mano
 
 permissions:
